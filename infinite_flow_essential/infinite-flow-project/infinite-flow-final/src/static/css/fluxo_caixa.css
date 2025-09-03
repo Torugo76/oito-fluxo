@@ -1,0 +1,129 @@
+/*
+    FICHEIRO: fluxo_caixa.css
+    OBJETIVO: Conter todos os estilos específicos para a página de Fluxo de Caixa.
+    COMO É USADO: Este ficheiro é carregado pelo fluxo_caixa.html principal.
+*/
+
+/* Estilos para os 3 cards no topo (Receitas, Despesas, Saldo) */
+.summary-cards {
+    display: grid; /* Organiza os cards em uma grade */
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* A grade é responsiva */
+    gap: 1rem; /* Espaçamento entre os cards */
+    margin-bottom: 2rem;
+}
+
+.summary-card {
+    background: rgba(255, 255, 255, 0.1); /* Fundo branco com transparência */
+    border-radius: 10px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15); /* Sombra suave */
+    border-left: 5px solid; /* Borda colorida à esquerda */
+    transition: transform 0.2s ease, box-shadow 0.2s ease; /* Animação suave */
+    backdrop-filter: blur(5px); /* Efeito de vidro fosco no fundo do card */
+}
+
+/* Efeito ao passar o rato por cima do card */
+.summary-card:hover {
+    transform: translateY(-3px); /* Levanta o card ligeiramente */
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2); /* Aumenta a sombra */
+}
+
+/* Cores específicas para as bordas e ícones de cada card */
+.card-income { border-left-color: #28a745; }
+.card-expense { border-left-color: #dc3545; }
+.card-balance { border-left-color: #2a625c; }
+
+.card-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+.card-income .card-icon { color: #28a745; }
+.card-expense .card-icon { color: #dc3545; }
+.card-balance .card-icon { color: #2a625c; }
+
+/* Estilo para os valores em R$ dentro dos cards */
+.card-value {
+    font-size: 1.8rem;
+    font-weight: bold;
+    margin: 0.5rem 0;
+    color: #f8f9fa; /* Cor branca para o texto */
+}
+
+/* Cores específicas para os valores de cada card */
+.card-income .card-value { color: #33cc33; }
+.card-expense .card-value { color: #ff6666; }
+.card-balance .card-value { color: #f8f9fa; }
+
+.card-subtitle { font-size: 0.9rem; font-weight: 600; }
+
+/* Estilo para os contentores dos gráficos */
+.chart-container {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    margin-bottom: 2rem;
+    backdrop-filter: blur(5px);
+    max-height: 500px; /* Altura máxima para evitar que o gráfico cresça demais */
+    overflow: hidden;
+}
+
+.chart-title {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 1rem;
+}
+
+/* Estilo para a tabela de lançamentos */
+.editable-table {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    backdrop-filter: blur(5px);
+}
+
+/* Estilo para a área da tabela que terá scroll */
+.table-responsive {
+    border-radius: 8px;
+    overflow: hidden;
+    max-height: 400px; /* Altura máxima da tabela antes de ativar o scroll vertical */
+    overflow-y: auto;
+}
+
+/* Estilo para o cabeçalho da tabela (Data, Tipo, etc.) */
+.table th {
+    background-color: rgba(0, 0, 0, 0.2);
+    border: none;
+    font-weight: 600;
+    position: sticky; /* O cabeçalho fica fixo no topo durante o scroll */
+    top: 0;
+    z-index: 10; /* Garante que o cabeçalho fique por cima do conteúdo da tabela */
+}
+
+.table td {
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    vertical-align: middle;
+}
+
+/* Efeito de hover nas linhas da tabela */
+.table tbody tr:hover {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+/* Estilo da linha quando está no "modo de edição" */
+.edit-mode {
+    background-color: rgba(75, 99, 94, 0.8) !important;
+}
+
+/* Cores para o texto de Receita e Despesa na tabela */
+.income-row .text-success { color: #33cc33 !important; }
+.expense-row .text-danger { color: #ff6666 !important; }
+
+/* Badge (etiqueta) colorida para a categoria */
+.category-badge {
+    padding: 0.3rem 0.6rem;
+    border-radius: 50px; /* Deixa o badge arredondado */
+    font-size: 0.8rem;
+    color: white;
+    font-weight: 500;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5); /* Sombra no texto para melhor leitura */
+}

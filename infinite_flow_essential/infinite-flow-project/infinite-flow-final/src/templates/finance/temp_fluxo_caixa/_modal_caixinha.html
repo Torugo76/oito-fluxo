@@ -1,0 +1,266 @@
+{#
+    MODAL ESPECÍFICO PARA CAIXINHA (SONHOS/OBJETIVOS)
+    --------------------------------------------------
+    Este modal é usado quando o usuário clica no botão "+" do card de Caixinha.
+    Permite criar/gerenciar caixinhas para diferentes sonhos e objetivos.
+#}
+
+<!-- Modal para Nova Caixinha/Objetivo -->
+<div class="modal fade" id="modalCaixinha" tabindex="-1" aria-labelledby="modalCaixinhaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title" id="modalCaixinhaLabel">
+                    <i class="fas fa-piggy-bank me-2"></i>Gerenciar Caixinhas
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Abas para Adicionar Valor ou Criar Nova Caixinha -->
+                <ul class="nav nav-tabs" id="caixinhaTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="adicionar-tab" data-bs-toggle="tab" data-bs-target="#adicionar-valor" type="button" role="tab">
+                            <i class="fas fa-plus me-1"></i>Adicionar Valor
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="criar-tab" data-bs-toggle="tab" data-bs-target="#criar-caixinha" type="button" role="tab">
+                            <i class="fas fa-star me-1"></i>Nova Caixinha
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="gerenciar-tab" data-bs-toggle="tab" data-bs-target="#gerenciar-caixinhas" type="button" role="tab">
+                            <i class="fas fa-list me-1"></i>Minhas Caixinhas
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content mt-3" id="caixinhaTabContent">
+                    <!-- Aba: Adicionar Valor a uma Caixinha Existente -->
+                    <div class="tab-pane fade show active" id="adicionar-valor" role="tabpanel">
+                        <form id="formAdicionarCaixinha" action="/finance/api/add_valor_caixinha" method="POST">
+                            <input type="hidden" name="tipo" value="caixinha">
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="caixinha_existente" class="form-label">
+                                        <i class="fas fa-piggy-bank me-1"></i>Escolher Caixinha
+                                    </label>
+                                    <select class="form-select" id="caixinha_existente" name="caixinha_id" required>
+                                        <option value="">Selecione uma caixinha...</option>
+                                        <!-- Opções carregadas dinamicamente -->
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="valor_caixinha" class="form-label">
+                                        <i class="fas fa-dollar-sign me-1"></i>Valor a Adicionar (R$)
+                                    </label>
+                                    <input type="number" class="form-control" id="valor_caixinha" name="valor" 
+                                           step="0.01" min="0.01" placeholder="100.00" required>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="descricao_caixinha" class="form-label">
+                                    <i class="fas fa-comment me-1"></i>Descrição (Opcional)
+                                </label>
+                                <input type="text" class="form-control" id="descricao_caixinha" name="descricao" 
+                                       placeholder="Ex: Mesada de janeiro, Economia do mês">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="data_caixinha" class="form-label">
+                                    <i class="fas fa-calendar me-1"></i>Data
+                                </label>
+                                <input type="date" class="form-control" id="data_caixinha" name="data" required>
+                            </div>
+
+                            <button type="submit" class="btn btn-info">
+                                <i class="fas fa-save me-1"></i>Adicionar à Caixinha
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Aba: Criar Nova Caixinha -->
+                    <div class="tab-pane fade" id="criar-caixinha" role="tabpanel">
+                        <form id="formNovaCaixinha">
+                            <div class="row">
+                                <div class="col-md-8 mb-3">
+                                    <label for="nome_caixinha" class="form-label">
+                                        <i class="fas fa-star me-1"></i>Nome do Sonho/Objetivo
+                                    </label>
+                                    <input type="text" class="form-control" id="nome_caixinha" name="nome_caixinha"
+                                           placeholder="Ex: Viagem para Europa, Carro Novo, Casa Própria" required>
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+                                    <label for="meta_valor" class="form-label">
+                                        <i class="fas fa-target me-1"></i>Meta (R$)
+                                    </label>
+                                    <input type="number" class="form-control" id="meta_valor" name="meta_valor"
+                                           step="0.01" min="0.01" placeholder="10000.00">
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="data_meta" class="form-label">
+                                        <i class="fas fa-calendar-check me-1"></i>Data Desejada (Opcional)
+                                    </label>
+                                    <input type="date" class="form-control" id="data_meta" name="data_meta">
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="cor_caixinha" class="form-label">
+                                        <i class="fas fa-palette me-1"></i>Cor da Caixinha
+                                    </label>
+                                    <select class="form-select" id="cor_caixinha" name="cor">
+                                        <option value="primary">Azul</option>
+                                        <option value="success">Verde</option>
+                                        <option value="warning">Amarelo</option>
+                                        <option value="danger">Vermelho</option>
+                                        <option value="info" selected>Azul Claro</option>
+                                        <option value="purple">Roxo</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="recorrencia_caixinha" class="form-label">
+                                        <i class="fas fa-redo me-1"></i>Recorrência (Opcional)
+                                    </label>
+                                    <select class="form-select" id="recorrencia_caixinha" name="recorrencia">
+                                        <option value="">Nenhuma</option>
+                                        <option value="diaria">Diária</option>
+                                        <option value="semanal">Semanal</option>
+                                        <option value="quinzenal">Quinzenal</option>
+                                        <option value="mensal">Mensal</option>
+                                        <option value="trimestral">Trimestral</option>
+                                        <option value="semestral">Semestral</option>
+                                        <option value="anual">Anual</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="expectativa_retorno" class="form-label">
+                                        <i class="fas fa-chart-line me-1"></i>Expectativa de Retorno (CDI %)
+                                    </label>
+                                    <input type="number" class="form-control" id="expectativa_retorno" name="expectativa_retorno"
+                                           step="0.01" min="0" placeholder="100" max="300">
+                                    <div class="form-text">Ex: 100 para 100% do CDI</div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="descricao_meta" class="form-label">
+                                    <i class="fas fa-comment-alt me-1"></i>Descrição do Sonho
+                                </label>
+                                <textarea class="form-control" id="descricao_meta" name="descricao_meta" rows="3" 
+                                          placeholder="Descreva seu sonho ou objetivo..."></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-plus me-1"></i>Criar Caixinha
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Aba: Gerenciar Caixinhas Existentes -->
+                    <div class="tab-pane fade" id="gerenciar-caixinhas" role="tabpanel">
+                        <div id="listaCaixinhas">
+                            <!-- Lista será carregada dinamicamente -->
+                            <div class="text-center text-muted">
+                                <i class="fas fa-piggy-bank fa-3x mb-3"></i>
+                                <p>Carregando suas caixinhas...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Script específico para o modal de caixinha
+document.addEventListener("DOMContentLoaded", function() {
+    // Definir data padrão como hoje
+    document.getElementById("data_caixinha").valueAsDate = new Date();
+
+    // Carregar caixinhas existentes (simulado)
+    const caixinhasExemplo = [
+        {id: 1, nome: "Viagem para Europa", valor_atual: 2500.00, meta: 8000.00},
+        {id: 2, nome: "Carro Novo", valor_atual: 15000.00, meta: 45000.00},
+        {id: 3, nome: "Casa Própria", valor_atual: 25000.00, meta: 200000.00}
+    ];
+
+    // Preencher select de caixinhas existentes
+    const selectCaixinha = document.getElementById("caixinha_existente");
+    caixinhasExemplo.forEach(caixinha => {
+        const option = document.createElement("option");
+        option.value = caixinha.id;
+        const progresso = ((caixinha.valor_atual / caixinha.meta) * 100).toFixed(1);
+        option.textContent = `${caixinha.nome} (R$ ${caixinha.valor_atual.toFixed(2)} / R$ ${caixinha.meta.toFixed(2)} - ${progresso}%)`;
+        selectCaixinha.appendChild(option);
+    });
+
+    // Carregar lista de caixinhas na aba de gerenciamento
+    function carregarListaCaixinhas() {
+        const lista = document.getElementById("listaCaixinhas");
+        lista.innerHTML = "";
+
+        caixinhasExemplo.forEach(caixinha => {
+            const progresso = (caixinha.valor_atual / caixinha.meta) * 100;
+            const card = document.createElement("div");
+            card.className = "card mb-3";
+            card.innerHTML = `
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="card-title">${caixinha.nome}</h6>
+                            <p class="card-text text-muted">
+                                R$ ${caixinha.valor_atual.toFixed(2)} de R$ ${caixinha.meta.toFixed(2)}
+                            </p>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-info">${progresso.toFixed(1)}%</span>
+                        </div>
+                    </div>
+                    <div class="progress mt-2">
+                        <div class="progress-bar bg-info" role="progressbar" 
+                             style="width: ${progresso}%" aria-valuenow="${progresso}" 
+                             aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <div class="mt-2">
+                        <button class="btn btn-sm btn-outline-primary me-2">
+                            <i class="fas fa-edit"></i> Editar
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger">
+                            <i class="fas fa-trash"></i> Excluir
+                        </button>
+                    </div>
+                </div>
+            `;
+            lista.appendChild(card);
+        });
+    }
+
+    // Carregar lista quando a aba for ativada
+    document.getElementById("gerenciar-tab").addEventListener("shown.bs.tab", carregarListaCaixinhas);
+
+    // Form de nova caixinha
+    document.getElementById("formNovaCaixinha").addEventListener("submit", function(e) {
+        e.preventDefault();
+        alert("Funcionalidade de criar nova caixinha será implementada!");
+        // Aqui você implementaria a lógica para criar uma nova caixinha
+    });
+});
+</script>
+
+

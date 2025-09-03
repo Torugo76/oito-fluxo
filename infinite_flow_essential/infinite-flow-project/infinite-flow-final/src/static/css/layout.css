@@ -1,0 +1,12 @@
+/* Adiciona a classe nav-title-centered ao corpo da página (body)
+   para centralizar o título da navbar nessa página específica */
+
+.nav-title-centered .navbar {
+    position: relative;
+}
+
+.nav-title-centered .navbar-brand {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}

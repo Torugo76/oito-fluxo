@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Infinite Flow - Controle Financeiro{% endblock %}
+
+{% block body_class %}nav-title-centered{% endblock %}
+
+{% block content %}
+<div class="hero-section text-center py-5">
+    <div class="container">
+        <div class="logo-container mb-4">
+            <h1><span class="infinity-logo">∞</span> Infinite Flow</h1>
+            <p class="lead">Painel de Controle Financeiro Pessoal</p>
+        </div>
+        
+        {% if current_user.is_authenticated %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            Olá, {{ current_user.username }}! Use o menu superior para navegar.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="features-section py-5 bg-light">
+    {# ... conteúdo da secção de funcionalidades ... #}
+</div>
+
+{% if current_user.is_authenticated %}
+<div class="quick-access-section py-5">
+    <div class="container">
+        <h2 class="text-center mb-4">Acesso Rápido</h2>
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <a href="{{ url_for('finance.fluxo_caixa') }}" class="btn btn-outline-primary btn-lg w-100"> {# <-- CORRIGIDO #}
+                            <i class="fas fa-exchange-alt mb-2"></i><br>
+                            Fluxo de Caixa
+                        </a>
+                    </div>
+                    {# Adicione aqui os outros links de acesso rápido #}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

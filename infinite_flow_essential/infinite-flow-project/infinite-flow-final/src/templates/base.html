@@ -1,0 +1,180 @@
+{#
+    FICHEIRO: base.html (Versão Final e Completa)
+    ---------------------------------------------------------------------
+    OBJETIVO:
+    Este é o ficheiro "molde" para todo o site. Esta versão contém o menu
+    de navegação completo e corrigido, com todos os links a apontar para
+    as rotas corretas dos Blueprints (ex: 'finance.fluxo_caixa').
+#}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Infinite Flow{% endblock %}</title>
+    
+    <!-- Dependências Externas -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- O seu CSS personalizado -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+    
+    {# Bloco para CSS extra de páginas específicas #}
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+    <!-- =============================================================== -->
+    <!-- Navbar Principal (Barra de Navegação)                           -->
+    <!-- =============================================================== -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-topocabecalho">
+        <div class="container">
+            <!-- Logo do Site -->
+            <a class="navbar-brand fw-bold" href="{{ url_for('main.index') }}">
+                <i class="fa-solid fa-infinity"></i>
+                Infinity Flow
+            </a>
+            
+            <!-- Botão "Hambúrguer" para ecrãs pequenos -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <!-- Conteúdo da Navbar que se recolhe em ecrãs pequenos -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                
+                {# CONDIÇÃO: O menu a seguir só aparece se o utilizador estiver logado. #}
+                {% if current_user.is_authenticated %}
+
+                    <!-- INÍCIO DO MENU PARA UTILIZADORES LOGADOS (CÓDIGO CORRIGIDO E COMPLETO) -->
+                    <ul class="navbar-nav me-auto">
+    
+                        <!-- Link para Fluxo de Caixa -->
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.endpoint == 'finance.fluxo_caixa' %}active{% endif %}" href="{{ url_for('finance.fluxo_caixa') }}">
+                                <i class="fas fa-exchange-alt me-1"></i> Fluxo de Caixa
+                            </a>
+                        </li>
+                    
+                        <!-- Link para Cartão de Crédito -->
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.endpoint == 'finance.cartao_credito' %}active{% endif %}" href="{{ url_for('finance.cartao_credito') }}">
+                                <i class="fas fa-credit-card me-1"></i> Cartão de Crédito
+                            </a>
+                        </li>
+                    
+                        <!-- Link para Investimentos -->
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.endpoint == 'finance.investimentos' %}active{% endif %}" href="{{ url_for('finance.investimentos') }}">
+                                <i class="fas fa-chart-pie me-1"></i> Investimentos
+                            </a>
+                        </li>
+                    
+                        <!-- Menu Dropdown 'Gerenciar' -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle {% if request.endpoint.startswith('management.') %}active{% endif %}" href="#" id="navbarDropdownGerenciar" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-cogs me-1"></i> Gerenciar
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="navbarDropdownGerenciar">
+                                <li>
+                                    <a class="dropdown-item {% if request.endpoint == 'management.categorias' %}active{% endif %}" href="{{ url_for('management.categorias') }}">
+                                        <i class="fas fa-tags fa-fw me-1"></i> Categorias
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item {% if request.endpoint == 'management.relatorio_fluxo_caixa' %}active{% endif %}" href="{{ url_for('management.relatorio_fluxo_caixa') }}">
+                                        <i class="fas fa-file-alt fa-fw me-1"></i> Relatórios
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    
+                        <!-- Link do Master (Apenas para utilizadores master) -->
+                        {% if current_user.is_master %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.endpoint.startswith('master.') %}active{% endif %}" href="{{ url_for('master.master_dashboard') }}">
+                                <i class="fas fa-crown me-1"></i> Painel Master
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                    <!-- FIM DO MENU PARA UTILIZADORES LOGADOS -->
+
+                    <!-- Menu do Utilizador (Sair) -->
+                    <ul class="navbar-nav">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownUser" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user me-1"></i>
+                                {{ current_user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">
+                                    <i class="fas fa-sign-out-alt fa-fw me-1"></i>
+                                    Sair
+                                </a></li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                {% else %}
+                    {# CONDIÇÃO: O menu a seguir só aparece se o utilizador NÃO estiver logado. #}
+                    <ul class="navbar-nav ms-auto">
+                        {% if request.endpoint != 'auth.login' %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('auth.login') }}">
+                                <i class="fas fa-sign-in-alt me-1"></i> Entrar
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if request.endpoint != 'auth.register' %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('auth.register') }}">
+                                <i class="fas fa-user-plus me-1"></i> Registrar
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- =============================================================== -->
+    <!-- Conteúdo Principal da Página                                    -->
+    <!-- =============================================================== -->
+    <main class="container mt-4">
+        {# Mostra mensagens flash (alertas) enviadas pelo Python #}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {# Este é o "espaço vazio" que cada página (index.html, fluxo_caixa.html, etc.) irá preencher. #}
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- =============================================================== -->
+    <!-- Rodapé                                                          -->
+    <!-- =============================================================== -->
+    <footer class="text-center text-muted py-3 mt-5">
+        <p>&copy; 2025 Infinite Flow</p>
+    </footer>
+
+    <!-- =============================================================== -->
+    <!-- Scripts JavaScript                                              -->
+    <!-- =============================================================== -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    {# Bloco para JS extra de páginas específicas #}
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

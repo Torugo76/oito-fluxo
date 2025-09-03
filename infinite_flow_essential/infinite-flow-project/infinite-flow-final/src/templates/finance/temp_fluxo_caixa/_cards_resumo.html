@@ -1,0 +1,86 @@
+{#
+    FICHEIRO: _cards_resumo.html (Componente Parcial)
+    ---------------------------------------------------------------------
+    OBJETIVO:
+    Conter apenas o código HTML para os três cards de resumo (Receitas,
+    Despesas, Saldo).
+
+    COMO SE CONECTA:
+    - Os 'id' (ex: id="totalReceitas") são usados pelo ficheiro 'fluxo_caixa.js'
+      para encontrar estes elementos e atualizar os seus valores dinamicamente.
+#}
+<div class="summary-cards">
+    <!-- Card de Receitas -->
+    <div class="summary-card card-income" id="cardReceitas">
+        <button class="card-add-btn" id="btnAddReceita" title="Adicionar Receita">
+            <i class="fas fa-plus"></i>
+        </button>
+        <div class="card-icon"><i class="fas fa-arrow-up"></i></div>
+        <div class="card-value" id="totalReceitas">R$ 0,00</div>
+        <div class="card-subtitle">Total de Receitas</div>
+        <small class="text-muted">Período filtrado</small>
+    </div>
+
+    <!-- Card de Despesas -->
+    <div class="summary-card card-expense" id="cardDespesas">
+        <button class="card-add-btn" id="btnAddDespesa" title="Adicionar Despesa">
+            <i class="fas fa-plus"></i>
+        </button>
+        <div class="card-icon"><i class="fas fa-arrow-down"></i></div>
+        <div class="card-value" id="totalDespesas">R$ 0,00</div>
+        <div class="card-subtitle">Total de Despesas</div>
+        <small class="text-muted">Período filtrado</small>
+    </div>
+
+    <!-- Card de Saldo Final -->
+    <div class="summary-card card-balance">
+        <div class="card-icon"><i class="fas fa-balance-scale"></i></div>
+        <div class="card-value" id="saldoFinal">R$ 0,00</div>
+        <div class="card-subtitle">Saldo Final</div>
+        <small class="text-muted">Receitas - Despesas</small>
+    </div>
+
+    <!-- Card de Investimentos -->
+    <div class="summary-card card-investment" id="cardInvestimentos">
+        <button class="card-add-btn" id="btnAddInvestimento" title="Adicionar Investimento">
+            <i class="fas fa-plus"></i>
+        </button>
+        <div class="card-icon"><i class="fas fa-chart-line"></i></div>
+        <div class="card-value" id="totalInvestimentos">R$ 0,00</div>
+        <div class="card-subtitle">Investimentos</div>
+        <small class="text-muted">Total aplicado</small>
+    </div>
+
+    <!-- Card de Cartão -->
+    <div class="summary-card card-credit" id="cardCartao">
+        <button class="card-add-btn" id="btnAddCartao" title="Adicionar Gasto no Cartão">
+            <i class="fas fa-plus"></i>
+        </button>
+        <div class="card-icon"><i class="fas fa-credit-card"></i></div>
+        <div class="card-value" id="totalCartao">R$ 0,00</div>
+        <div class="card-subtitle">Cartão de Crédito</div>
+        <small class="text-muted">Gastos pendentes</small>
+    </div>
+
+    <!-- Card de Caixinha -->
+    <div class="summary-card card-savings" id="cardCaixinha">
+        <button class="card-add-btn" id="btnAddCaixinha" title="Adicionar à Caixinha">
+            <i class="fas fa-plus"></i>
+        </button>
+        <div class="card-icon"><i class="fas fa-piggy-bank"></i></div>
+        <div class="card-value" id="totalCaixinha">R$ 0,00</div>
+        <div class="card-subtitle">Caixinha</div>
+        <small class="text-muted">Economia guardada</small>
+    </div>
+
+    <!-- Card de Reserva -->
+    <div class="summary-card card-reserve" id="cardReserva">
+        <button class="card-add-btn" id="btnAddReserva" title="Adicionar à Reserva">
+            <i class="fas fa-plus"></i>
+        </button>
+        <div class="card-icon"><i class="fas fa-shield-alt"></i></div>
+        <div class="card-value" id="totalReserva">R$ 0,00</div>
+        <div class="card-subtitle">Reserva de Emergência</div>
+        <small class="text-muted">Segurança financeira</small>
+    </div>
+</div>

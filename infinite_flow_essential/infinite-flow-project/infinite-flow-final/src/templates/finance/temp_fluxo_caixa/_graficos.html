@@ -1,0 +1,27 @@
+{#
+    FICHEIRO: _graficos.html (Componente Parcial)
+    ---------------------------------------------------------------------
+    OBJETIVO:
+    Conter os elementos <canvas>, que são as "telas" onde os gráficos
+    serão desenhados.
+
+    COMO SE CONECTA:
+    - O ficheiro 'fluxo_caixa.js' usa os IDs "fluxoCaixaChart" e "despesasChart"
+        para encontrar estas telas e desenhar os gráficos com a biblioteca Chart.js.
+#}
+<div class="row">
+    <!-- Gráfico de Barras - Fluxo de Caixa Mensal -->
+    <div class="col-md-8">
+        <div class="chart-container">
+            <div class="chart-title"><i class="fas fa-chart-line me-2"></i> Fluxo de Caixa Mensal</div>
+            <canvas id="fluxoCaixaChart"></canvas>
+        </div>
+    </div>
+    <!-- Gráfico de Pizza - Maiores Despesas -->
+    <div class="col-md-4">
+        <div class="chart-container">
+            <div class="chart-title"><i class="fas fa-chart-pie me-2"></i> Maiores Despesas</div>
+            <canvas id="despesasChart"></canvas>
+        </div>
+    </div>
+</div>

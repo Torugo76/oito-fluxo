@@ -1,0 +1,64 @@
+{#
+    FICHEIRO: _modal_filtros.html (Componente Parcial)
+    ---------------------------------------------------------------------
+    OBJETIVO:
+    Conter a estrutura do popup (modal) de filtros.
+
+    COMO SE CONECTA:
+    - Este modal é aberto pelo link "Filtros" no menu "Gerenciar" da navbar (no base.html).
+    - Sempre que o valor de um filtro é alterado (evento 'onchange'), a função
+        `applyFilters()` do ficheiro 'fluxo_caixa.js' é chamada.
+#}
+<div class="modal fade" id="modalFiltros" tabindex="-1" aria-labelledby="modalFiltrosLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-frutiger">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalFiltrosLabel"><i class="fas fa-filter me-2"></i>Filtros de Lançamentos</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="filterDateStart" class="form-label">Data Inicial:</label>
+                        <input type="date" id="filterDateStart" class="form-control" onchange="applyFilters()">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="filterDateEnd" class="form-label">Data Final:</label>
+                        <input type="date" id="filterDateEnd" class="form-control" onchange="applyFilters()">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="filterCategory" class="form-label">Categoria:</label>
+                        <select id="filterCategory" class="form-select" onchange="applyFilters()">
+                            <option value="">Todas as categorias</option>
+                            {% for categoria in categorias %}
+                            <option value="{{ categoria.id }}">{{ categoria.nome }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="filterBank" class="form-label">Banco:</label>
+                        <select id="filterBank" class="form-select" onchange="applyFilters()">
+                            <option value="">Todos os bancos</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="filterType" class="form-label">Tipo:</label>
+                        <select id="filterType" class="form-select" onchange="applyFilters()">
+                            <option value="">Todos</option>
+                            <option value="receita">Receitas</option>
+                            <option value="despesa">Despesas</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="clearFilters()" data-bs-dismiss="modal">Limpar e Fechar</button>
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Aplicar Filtros</button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,245 @@
+{#
+    MODAL ESPECÍFICO PARA RESERVA DE EMERGÊNCIA
+    --------------------------------------------
+    Este modal é usado quando o usuário clica no botão "+" do card de Reserva.
+    É mais simples, focado apenas em adicionar/retirar valores da reserva.
+#}
+
+<!-- Modal para Reserva de Emergência -->
+<div class="modal fade" id="modalReserva" tabindex="-1" aria-labelledby="modalReservaLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="modalReservaLabel">
+                    <i class="fas fa-shield-alt me-2"></i>Reserva de Emergência
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="formReserva" action="/finance/api/add_reserva" method="POST">
+                <div class="modal-body">
+                    <!-- Saldo Atual da Reserva -->
+                    <div class="alert alert-info text-center mb-4">
+                        <h6 class="mb-1">
+                            <i class="fas fa-piggy-bank me-1"></i>Saldo Atual da Reserva
+                        </h6>
+                        <h4 class="mb-0 text-primary" id="saldoAtualReserva">R$ 0,00</h4>
+                        <small class="text-muted">Última atualização: hoje</small>
+                    </div>
+
+                    <!-- Tipo de Operação -->
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <i class="fas fa-exchange-alt me-1"></i>Tipo de Operação
+                        </label>
+                        <div class="btn-group w-100" role="group" aria-label="Tipo de operação">
+                            <input type="radio" class="btn-check" name="operacao_reserva" id="adicionar_reserva" value="adicionar" checked>
+                            <label class="btn btn-outline-success" for="adicionar_reserva">
+                                <i class="fas fa-plus me-1"></i>Adicionar
+                            </label>
+
+                            <input type="radio" class="btn-check" name="operacao_reserva" id="retirar_reserva" value="retirar">
+                            <label class="btn btn-outline-danger" for="retirar_reserva">
+                                <i class="fas fa-minus me-1"></i>Retirar
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Valor -->
+                    <div class="mb-3">
+                        <label for="valor_reserva" class="form-label">
+                            <i class="fas fa-dollar-sign me-1"></i>Valor (R$)
+                        </label>
+                        <input type="number" class="form-control" id="valor_reserva" name="valor" 
+                               step="0.01" min="0.01" placeholder="500.00" required>
+                        <div class="form-text" id="textoAjudaValor">
+                            Digite o valor que deseja adicionar à reserva
+                        </div>
+                    </div>
+
+                    <!-- Descrição -->
+                    <div class="mb-3">
+                        <label for="descricao_reserva" class="form-label">
+                            <i class="fas fa-comment me-1"></i>Descrição
+                        </label>
+                        <input type="text" class="form-control" id="descricao_reserva" name="descricao" 
+                               placeholder="Ex: Economia do mês, Emergência médica" required>
+                    </div>
+
+                    <!-- Data -->
+                    <div class="mb-3">
+                        <label for="data_reserva" class="form-label">
+                            <i class="fas fa-calendar me-1"></i>Data
+                        </label>
+                        <input type="date" class="form-control" id="data_reserva" name="data" required>
+                    </div>
+
+                    <!-- Banco/Conta -->
+                    <div class="mb-3">
+                        <label for="banco_reserva" class="form-label">
+                            <i class="fas fa-university me-1"></i>Banco/Conta
+                        </label>
+                        <select class="form-select" id="banco_reserva" name="banco">
+                            <option value="">Selecione...</option>
+                            <option value="Poupança Caixa">Poupança - Caixa</option>
+                            <option value="Poupança Itaú">Poupança - Itaú</option>
+                            <option value="Conta Corrente">Conta Corrente</option>
+                            <option value="CDB">CDB</option>
+                            <option value="Tesouro Direto">Tesouro Direto</option>
+                            <option value="Outro">Outro</option>
+                        </select>
+                    </div>
+
+                    <!-- Recorrência -->
+                    <div class="mb-3">
+                        <label for="recorrencia_reserva" class="form-label">
+                            <i class="fas fa-redo me-1"></i>Recorrência (Opcional)
+                        </label>
+                        <select class="form-select" id="recorrencia_reserva" name="recorrencia">
+                            <option value="">Nenhuma</option>
+                            <option value="diaria">Diária</option>
+                            <option value="semanal">Semanal</option>
+                            <option value="quinzenal">Quinzenal</option>
+                            <option value="mensal">Mensal</option>
+                            <option value="trimestral">Trimestral</option>
+                            <option value="semestral">Semestral</option>
+                            <option value="anual">Anual</option>
+                        </select>
+                    </div>
+
+                    <!-- Resumo da Operação -->
+                    <div class="alert alert-light border" id="resumoReserva" style="display: none;">
+                        <h6><i class="fas fa-info-circle me-1"></i>Resumo:</h6>
+                        <p class="mb-1" id="textoResumoReserva"></p>
+                        <p class="mb-0 text-muted" id="novoSaldoReserva"></p>
+                    </div>
+
+                    <!-- Dicas sobre Reserva de Emergência -->
+                    <div class="alert alert-warning mt-3">
+                        <h6><i class="fas fa-lightbulb me-1"></i>Dica:</h6>
+                        <small>
+                            A reserva de emergência deve cobrir de 3 a 6 meses dos seus gastos essenciais. 
+                            Mantenha em investimentos de alta liquidez e baixo risco.
+                        </small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i>Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="btnSubmitReserva">
+                        <i class="fas fa-save me-1"></i>Adicionar à Reserva
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Script específico para o modal de reserva
+document.addEventListener("DOMContentLoaded", function() {
+    const formReserva = document.getElementById("formReserva");
+    const valorReserva = document.getElementById("valor_reserva");
+    const operacaoRadios = document.querySelectorAll("input[name="operacao_reserva"]");
+    const resumoDiv = document.getElementById("resumoReserva");
+    const textoResumo = document.getElementById("textoResumoReserva");
+    const novoSaldo = document.getElementById("novoSaldoReserva");
+    const btnSubmit = document.getElementById("btnSubmitReserva");
+    const textoAjuda = document.getElementById("textoAjudaValor");
+
+    // Saldo atual simulado (em produção viria do backend)
+    let saldoAtual = 0; // Será carregado via API
+
+    // Função para carregar saldo da reserva do backend
+    async function loadReservaSaldo() {
+        try {
+            const response = await fetch("/finance/api/reserva-saldo");
+            const data = await response.json();
+            saldoAtual = data.saldo; // Atualiza o saldo atual com o valor do backend
+            if (saldoAtualReservaElement) {
+                saldoAtualReservaElement.textContent = `R$ ${saldoAtual.toFixed(2)}`;
+            }
+            atualizarResumo(); // Atualiza o resumo com o saldo correto
+        } catch (error) {
+            console.error("Erro ao carregar saldo da reserva:", error);
+        }
+    }
+
+    // Função para atualizar a interface baseada no tipo de operação
+    function atualizarInterface() {
+        const operacao = document.querySelector("input[name="operacao_reserva"]:checked").value;
+        
+        if (operacao === "adicionar") {
+            btnSubmit.innerHTML = "<i class="fas fa-plus me-1"></i>Adicionar à Reserva";
+            btnSubmit.className = "btn btn-success";
+            textoAjuda.textContent = "Digite o valor que deseja adicionar à reserva";
+        } else {
+            btnSubmit.innerHTML = "<i class="fas fa-minus me-1"></i>Retirar da Reserva";
+            btnSubmit.className = "btn btn-danger";
+            textoAjuda.textContent = "Digite o valor que deseja retirar da reserva";
+        }
+        atualizarResumo();
+    }
+
+    // Função para atualizar o resumo da operação
+    function atualizarResumo() {
+        if (valorReserva.value) {
+            const valor = parseFloat(valorReserva.value);
+            const operacao = document.querySelector("input[name="operacao_reserva"]:checked").value;
+            
+            let novoSaldoCalculado;
+            if (operacao === "adicionar") {
+                novoSaldoCalculado = saldoAtual + valor;
+                textoResumo.textContent = `Adicionando R$ ${valor.toFixed(2)} à reserva de emergência`;
+            } else {
+                novoSaldoCalculado = saldoAtual - valor;
+                textoResumo.textContent = `Retirando R$ ${valor.toFixed(2)} da reserva de emergência`;
+                
+                if (novoSaldoCalculado < 0) {
+                    novoSaldo.innerHTML = `<span class="text-danger">⚠️ Saldo insuficiente! Você tem R$ ${saldoAtual.toFixed(2)} disponível.</span>`;
+                    resumoDiv.style.display = "block";
+                    return;
+                }
+            }
+            
+            novoSaldo.textContent = `Novo saldo: R$ ${novoSaldoCalculado.toFixed(2)}`;
+            resumoDiv.style.display = "block";
+        } else {
+            resumoDiv.style.display = "none";
+        }
+    }
+
+    // Adicionar eventos
+    operacaoRadios.forEach(radio => {
+        radio.addEventListener("change", atualizarInterface);
+    });
+
+    valorReserva.addEventListener("input", atualizarResumo);
+
+    // Definir data padrão como hoje
+    document.getElementById("data_reserva").valueAsDate = new Date();
+
+    // Validação antes do envio
+    formReserva.addEventListener("submit", function(e) {
+        const valor = parseFloat(valorReserva.value);
+        const operacao = document.querySelector("input[name="operacao_reserva"]:checked").value;
+        
+        if (operacao === "retirar" && valor > saldoAtual) {
+            e.preventDefault();
+            alert("Não é possível retirar um valor maior que o saldo atual da reserva!");
+            return false;
+        }
+    });
+
+    // Carregar saldo da reserva inicial
+    loadReservaSaldo();
+
+    // Atualizar saldo quando o modal é aberto
+    const modalReserva = document.getElementById("modalReserva");
+    if (modalReserva) {
+        modalReserva.addEventListener("show.bs.modal", loadReservaSaldo);
+    }
+});
+</script>
+
+

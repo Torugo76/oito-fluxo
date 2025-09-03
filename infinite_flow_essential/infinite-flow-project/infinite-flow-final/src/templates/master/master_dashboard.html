@@ -1,0 +1,134 @@
+{#
+    FICHEIRO: master/master_dashboard.html (Final e Corrigido)
+    ---------------------------------------------------------------------
+    OBJETIVO:
+    Corrigir o link "Ver Detalhes" para que ele aponte para a rota correta
+    dentro do Blueprint 'master'.
+
+    COMO FUNCIONA:
+    A tag `url_for` foi alterada de 'master_ver_usuario' para 'master.master_ver_usuario'.
+    O ponto (.) é crucial, pois liga o nome do blueprint ('master') ao nome da rota.
+#}
+{% extends "base.html" %}
+
+{% block title %}Dashboard Master - Infinite Flow{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-crown text-warning me-2"></i>Dashboard Master</h1>
+    <span class="badge bg-warning text-dark fs-6">Acesso Administrativo</span>
+</div>
+
+<!-- Estatísticas Globais -->
+<div class="row mb-4">
+    <div class="col-md-2">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-users fa-2x mb-2"></i>
+                <h3>{{ total_usuarios }}</h3>
+                <p class="mb-0">Utilizadores</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-tags fa-2x mb-2"></i>
+                <h3>{{ total_categorias }}</h3>
+                <p class="mb-0">Categorias</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-exchange-alt fa-2x mb-2"></i>
+                <h3>{{ total_lancamentos }}</h3>
+                <p class="mb-0">Lançamentos</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card bg-warning text-dark">
+            <div class="card-body text-center">
+                <i class="fas fa-credit-card fa-2x mb-2"></i>
+                <h3>{{ total_cartoes }}</h3>
+                <p class="mb-0">Cartões</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-secondary text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-pie fa-2x mb-2"></i>
+                <h3>{{ total_investimentos }}</h3>
+                <p class="mb-0">Investimentos</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Utilizadores -->
+<div class="card">
+    <div class="card-header">
+        <h5><i class="fas fa-users me-2"></i>Utilizadores do Sistema</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome de Utilizador</th>
+                        <th>Email</th>
+                        <th>Tipo</th>
+                        <th>Data de Criação</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for usuario in usuarios %}
+                    <tr>
+                        <td>{{ usuario.id }}</td>
+                        <td>
+                            <i class="fas fa-user me-1"></i>
+                            {{ usuario.username }}
+                        </td>
+                        <td>
+                            <i class="fas fa-envelope me-1"></i>
+                            {{ usuario.email }}
+                        </td>
+                        <td>
+                            {% if usuario.is_master %}
+                                <span class="badge bg-warning text-dark">
+                                    <i class="fas fa-crown me-1"></i>Master
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">
+                                    <i class="fas fa-user me-1"></i>Utilizador
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <i class="fas fa-calendar me-1"></i>
+                            {{ usuario.data_criacao.strftime('%d/%m/%Y %H:%M') if usuario.data_criacao else '-'}}
+                        </td>
+                        <td class="text-center">
+                            {#
+                                A CORREÇÃO ESTÁ NA LINHA ABAIXO:
+                                O 'url_for' agora é 'master.master_ver_usuario'.
+                            #}
+                            <a href="{{ url_for('master.master_ver_usuario', user_id=usuario.id) }}"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-eye me-1"></i>
+                                Ver Detalhes
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

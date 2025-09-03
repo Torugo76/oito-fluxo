@@ -1,0 +1,65 @@
+{#
+    FICHEIRO: finance/fluxo_caixa.html (Principal)
+    ---------------------------------------------------------------------
+    OBJETIVO:
+    Servir como o "ponto de montagem" da página de Fluxo de Caixa.
+    Esta versão foi corrigida para incluir os ficheiros parciais a partir
+    da nova subpasta 'finance/temp_fluxo_caixa/', como você organizou.
+
+    COMO FUNCIONA:
+    - {% extends "base.html" %}: Continua a herdar a estrutura principal do site.
+    - {% include 'finance/temp_fluxo_caixa/_nome_do_ficheiro.html' %}: O caminho
+      agora está completo, começando da pasta 'templates', garantindo que o
+      Flask encontre os ficheiros parciais sem erros.
+#}
+{% extends "base.html" %}
+
+{% block title %}Infinite Flow - Fluxo de Caixa{% endblock %}
+
+{# Carrega o CSS específico para esta página #}
+{% block extra_css %}
+    {# Este caminho não muda, pois a pasta 'static' é gerida de forma diferente #}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/fluxo_caixa.css') }}">
+{% endblock %}
+
+
+{# Conteúdo principal da página #}
+{% block content %}
+
+    {# Cabeçalho da página #}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-exchange-alt me-2"></i>Fluxo de Caixa</h1>
+        <div>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTransactionModal">
+                <i class="fas fa-plus me-1"></i> Novo Lançamento
+            </button>
+        </div>
+    </div>
+
+    {# --- Inclusão dos Componentes da Página com os novos caminhos --- #}
+
+    {% include 'finance/temp_fluxo_caixa/_cards_resumo.html' %}
+
+    {% include 'finance/temp_fluxo_caixa/_graficos.html' %}
+
+    {% include 'finance/temp_fluxo_caixa/_tabela_lancamentos.html' %}
+
+    {# Os modais (popups) são incluídos aqui, mas ficam escondidos até serem chamados. #}
+    {% include 'finance/temp_fluxo_caixa/_modal_filtros.html' %}
+    {% include 'finance/temp_fluxo_caixa/_modal_novo_lancamento.html' %}
+    {% include 'finance/temp_fluxo_caixa/_modal_investimento.html' %}
+    {% include 'finance/temp_fluxo_caixa/_modal_cartao.html' %}
+    {% include 'finance/temp_fluxo_caixa/_modal_caixinha.html' %}
+    {% include 'finance/temp_fluxo_caixa/_modal_reserva.html' %}
+    
+    {# Assumindo que este ficheiro também foi movido para a mesma pasta #}
+    {% include 'finance/temp_fluxo_caixa/_modal_categorias.html' %}
+
+
+{% endblock %}
+
+
+{# Carrega o JavaScript específico para esta página #}
+{% block extra_js %}
+    <script src="{{ url_for('static', filename='js/fluxo_caixa.js') }}"></script>
+{% endblock %}

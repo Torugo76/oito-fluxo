@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block body_class %}nav-title-centered{% endblock %}
+
+{% block title %}Login - Infinite Flow{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow">
+            <div class="card-header text-center">
+                <h4><i class="fas fa-sign-in-alt me-2"></i>Entrar</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('auth.login') }}"> {# action corrigido #}
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Nome de utilizador</label>
+                        <input type="text" class="form-control" id="username" name="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Senha</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Entrar</button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-center">
+                <p class="mb-0">
+                    Não tem uma conta? 
+                    <a href="{{ url_for('auth.register') }}"> {# <-- CORRIGIDO #}
+                        Registe-se aqui
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

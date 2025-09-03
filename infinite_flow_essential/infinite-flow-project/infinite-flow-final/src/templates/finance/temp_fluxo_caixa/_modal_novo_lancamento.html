@@ -1,0 +1,141 @@
+{#
+    FICHEIRO: _modal_novo_lancamento.html (Componente Parcial Corrigido)
+    ---------------------------------------------------------------------
+    OBJETIVO:
+    Corrigir o 'action' do formulário para que ele aponte para a rota correta
+    dentro do Blueprint de finanças.
+
+    COMO SE CONECTA:
+    - O 'action' do formulário agora é "{{ url_for('finance.fluxo_caixa') }}".
+    - Isto garante que, quando o formulário for submetido, os dados do novo
+      lançamento sejam enviados para a função 'fluxo_caixa' que está dentro
+      do nosso ficheiro 'src/finance/routes.py'.
+#}
+<div class="modal fade" id="addTransactionModal" tabindex="-1" aria-labelledby="addTransactionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addTransactionModalLabel"><i class="fas fa-plus me-2"></i>Novo Lançamento</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            {#
+                A CORREÇÃO ESTÁ NA LINHA ABAIXO:
+                O 'action' foi atualizado de 'fluxo_caixa' para 'finance.fluxo_caixa'.
+            #}
+            <form id="transactionForm" action="{{ url_for("finance.novo_lancamento") }}" method="POST">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Tipo:</label>
+                            <div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="tipo" id="tipoReceita" value="receita" checked>
+                                    <label class="form-check-label text-success" for="tipoReceita"><i class="fas fa-arrow-up me-1"></i>Receita</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="tipo" id="tipoDespesa" value="despesa">
+                                    <label class="form-check-label text-danger" for="tipoDespesa"><i class="fas fa-arrow-down me-1"></i>Despesa</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="tipo" id="tipoInvestimento" value="investimento">
+                                    <label class="form-check-label text-info" for="tipoInvestimento"><i class="fas fa-chart-line me-1"></i>Investimento</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="tipo" id="tipoCartao" value="cartao">
+                                    <label class="form-check-label text-warning" for="tipoCartao"><i class="fas fa-credit-card me-1"></i>Cartão</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="tipo" id="tipoCaixinha" value="caixinha">
+                                    <label class="form-check-label text-primary" for="tipoCaixinha"><i class="fas fa-piggy-bank me-1"></i>Caixinha</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="tipo" id="tipoReserva" value="reserva">
+                                    <label class="form-check-label text-secondary" for="tipoReserva"><i class="fas fa-shield-alt me-1"></i>Reserva</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="valor" class="form-label">Valor (R$):</label>
+                            <input type="number" class="form-control" id="valor" name="valor" step="0.01" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="data" class="form-label">Data:</label>
+                            <input type="date" class="form-control" id="data" name="data" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="categoria" class="form-label">Categoria:</label>
+                            <div class="input-group">
+                                <select class="form-select" id="categoria" name="categoria_id" required>
+                                    <option value="" disabled selected>Selecione...</option>
+                                </select>
+                                <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#addCategoryModal"><i class="fas fa-plus"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="subcategoria" class="form-label">Sub-Categoria (Opcional):</label>
+                            <select class="form-select" id="subcategoria" name="subcategoria_id">
+                                <option value="" selected>Selecione...</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="banco" class="form-label">Banco (Opcional):</label>
+                            <input type="text" class="form-control" id="banco" name="banco" placeholder="Ex: Nubank, Itaú...">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label for="descricao" class="form-label">Descrição (Opcional):</label>
+                            <input type="text" class="form-control" id="descricao" name="descricao" placeholder="Ex: Almoço, Supermercado...">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i> Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{# Modal para Adicionar Categoria/Subcategoria #}
+<div class="modal fade" id="addCategoryModal" tabindex="-1" aria-labelledby="addCategoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addCategoryModalLabel"><i class="fas fa-folder-plus me-2"></i>Adicionar Categoria/Subcategoria</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="addCategoryForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="newCategoryType" class="form-label">Tipo:</label>
+                        <select class="form-select" id="newCategoryType" name="tipo" required>
+                            <option value="" disabled selected>Selecione...</option>
+                            <option value="receita">Receita</option>
+                            <option value="despesa">Despesa</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="newCategoryName" class="form-label">Nome da Categoria:</label>
+                        <input type="text" class="form-control" id="newCategoryName" name="nome_categoria" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="newSubCategoryName" class="form-label">Nome da Subcategoria (Opcional):</label>
+                        <input type="text" class="form-control" id="newSubCategoryName" name="nome_subcategoria">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i> Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+

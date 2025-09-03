@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Gerenciar Categorias{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Estilos para a página de categorias */
+    .category-card {
+        margin-bottom: 1.5rem;
+        transition: all 0.3s ease;
+        background-color: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-left-width: 5px;
+    }
+    .category-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+    }
+    .category-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 1.25rem;
+        background-color: rgba(0, 0, 0, 0.1);
+    }
+    .category-title {
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+    }
+    .category-color-indicator {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        margin-right: 10px;
+        display: inline-block;
+        border: 2px solid rgba(255, 255, 255, 0.5);
+    }
+    .add-category-card {
+        border-style: dashed;
+        border-width: 2px;
+        border-color: rgba(255, 255, 255, 0.3);
+        background-color: rgba(255, 255, 255, 0.05);
+    }
+    .accordion-button, .accordion-body {
+        background-color: transparent;
+        color: #f8f9fa;
+    }
+    .accordion-button:not(.collapsed) {
+        background-color: rgba(0, 0, 0, 0.2);
+    }
+    .accordion-item {
+        background-color: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2 class="text-center mb-4"><i class="fas fa-tags me-2"></i>Gerenciar Categorias</h2>
+
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <div class="card add-category-card h-100">
+            <div class="card-header">
+                <h5><i class="fas fa-plus-circle me-2"></i>Adicionar Nova Categoria</h5>
+            </div>
+            <div class="card-body">
+                {#
+                    A CORREÇÃO ESTÁ NA LINHA ABAIXO:
+                    O 'action' do formulário agora aponta para 'management.categorias'.
+                #}
+                <form method="POST" action="{{ url_for('management.categorias') }}">
+                    <div class="mb-3">
+                        <label for="nome" class="form-label">Nome da Categoria</label>
+                        <input type="text" class="form-control" id="nome" name="nome" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="tipo" class="form-label">Tipo</label>
+                        <select class="form-select" id="tipo" name="tipo" required>
+                            <option value="despesa">Despesa</option>
+                            <option value="receita">Receita</option>
+                            <option value="investimento">Investimento</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="cor" class="form-label">Cor</label>
+                        <input type="color" class="form-control form-control-color" id="cor" name="cor" value="#2a625c" title="Escolha uma cor">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100"><i class="fas fa-save me-2"></i>Adicionar Categoria</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <h5>Categorias Existentes</h5>
+        <div class="accordion" id="categoriasAccordion">
+            {% set tipos = categorias|map(attribute='tipo')|unique|list %}
+            {% for tipo in tipos %}
+                <div class="accordion-item mb-2">
+                    <h2 class="accordion-header" id="heading{{ tipo }}">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ tipo }}">
+                            Categorias de {{ tipo|capitalize }}
+                        </button>
+                    </h2>
+                    <div id="collapse{{ tipo }}" class="accordion-collapse collapse" data-bs-parent="#categoriasAccordion">
+                        <div class="accordion-body">
+                            {% if categorias|selectattr('tipo', 'equalto', tipo)|list %}
+                                {% for categoria in categorias if categoria.tipo == tipo %}
+                                    <div class="card category-card" style="border-left-color: {{ categoria.cor }};">
+                                        <div class="category-header">
+                                            <span class="category-title">
+                                                <span class="category-color-indicator" style="background-color: {{ categoria.cor }};"></span>
+                                                {{ categoria.nome }}
+                                            </span>
+                                            <div class="category-actions">
+                                                {# Os links para editar/excluir ainda precisam ser implementados nas rotas #}
+                                                <a href="#" class="btn btn-sm btn-outline-light disabled"><i class="fas fa-pencil"></i></a>
+                                                <a href="#" class="btn btn-sm btn-outline-danger disabled"><i class="fas fa-trash"></i></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <p class="text-muted">Nenhuma categoria deste tipo.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

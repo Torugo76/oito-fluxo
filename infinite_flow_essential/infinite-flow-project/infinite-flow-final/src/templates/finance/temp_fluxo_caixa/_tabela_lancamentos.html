@@ -1,0 +1,102 @@
+{#
+    FICHEIRO: _tabela_lancamentos.html (Componente Parcial)
+    ---------------------------------------------------------------------
+    OBJETIVO:
+    Conter a estrutura da tabela principal que lista os lançamentos.
+
+    COMO SE CONECTA:
+    - O corpo da tabela (<tbody>) tem um ID "lancamentosTableBody". O JS usa este ID
+        para inserir dinamicamente as linhas com os dados dos lançamentos.
+    - Os botões de Ações chamam as funções `editRow()` e `deleteRow()` do JS.
+#}
+<div class="editable-table mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5><i class="fas fa-table me-2"></i>Lançamentos</h5>
+        <div>
+            <button class="btn btn-outline-light btn-sm" onclick="exportData()">
+                <i class="fas fa-download me-1"></i> Exportar
+            </button>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Tipo</th>
+                    <th>Descrição</th>
+                    <th>Categoria</th>
+                    <th>Banco</th>
+                    <th class="text-end">Valor</th>
+                    <th class="text-center">Ações</th>
+                </tr>
+            </thead>
+            <tbody id="lancamentosTableBody">
+                <!-- As linhas da tabela são inseridas aqui pelo JavaScript -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Função para renderizar as linhas da tabela (a ser chamada após carregar os dados)
+    function renderTableRows(data) {
+        const tableBody = document.getElementById("lancamentosTableBody");
+        tableBody.innerHTML = ""; // Limpa as linhas existentes
+
+        data.forEach(lancamento => {
+            const row = tableBody.insertRow();
+            row.innerHTML = `
+                <td>${lancamento.data}</td>
+                <td><span class="badge bg-${lancamento.tipo === 'receita' ? 'success' : 'danger'}">${lancamento.tipo}</span></td>
+                <td>${lancamento.descricao}</td>
+                <td>${lancamento.categoria}</td>
+                <td>${lancamento.banco}</td>
+                <td class="text-end">R$ ${lancamento.valor.toFixed(2).replace('.', ',')}</td>
+                <td class="text-center">                    <a href="/fluxo-caixa/editar/${lancamento.id}" class="btn btn-sm btn-warning me-1 edit-btn"><i class="fas fa-edit"></i></a>                    <button class="btn btn-sm btn-danger" onclick="excluirLancamento(${lancamento.id})"><i class="fas fa-trash-alt"></i></button>
+                </td>
+            `;
+        });
+    }
+
+    // Função para excluir lançamento (chama a rota Flask)
+    function excluirLancamento(id) {
+        if (confirm("Tem certeza que deseja excluir este lançamento?")) {
+            fetch(`/fluxo-caixa/excluir/${id}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    // Recarregar dados ou remover a linha da tabela
+                    fetchFluxoCaixaData(); // Função para recarregar os dados da tabela
+                } else {
+                    alert("Erro ao excluir: " + data.error);
+                }
+            })
+            .catch(error => {
+                console.error("Erro ao excluir:", error);
+                alert("Erro de rede ou servidor.");
+            });
+        }
+    }
+
+    // Função para buscar os dados do fluxo de caixa e renderizar a tabela
+    function fetchFluxoCaixaData() {
+        fetch('/api/fluxo-caixa-dados')
+            .then(response => response.json())
+            .then(data => {
+                renderTableRows(data);
+            })
+            .catch(error => console.error('Erro ao buscar dados do fluxo de caixa:', error));
+    }
+
+    // Chamar a função ao carregar a página
+    document.addEventListener('DOMContentLoaded', fetchFluxoCaixaData);
+</script>
+</div>

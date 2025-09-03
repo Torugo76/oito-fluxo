@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}Cartão de Crédito{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Estilos específicos para a página de cartão de crédito */
+    .card-integration-info, .compra-form, .cartoes-list {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    .cartao-item {
+        background: rgba(0,0,0,0.2);
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-credit-card me-2"></i>Cartão de Crédito</h1>
+    <div>
+        <button class="btn btn-outline-light me-2" data-bs-toggle="modal" data-bs-target="#addCartaoModal">
+            <i class="fas fa-plus me-1"></i> Novo Cartão
+        </button>
+        {#
+            PRIMEIRA CORREÇÃO AQUI:
+            O link agora aponta para 'finance.fluxo_caixa'.
+        #}
+        <a href="{{ url_for('finance.fluxo_caixa') }}" class="btn btn-primary">
+            <i class="fas fa-arrow-left me-1"></i> Voltar ao Fluxo
+        </a>
+    </div>
+</div>
+
+<!-- Informações sobre Integração -->
+<div class="card-integration-info">
+    <h4><i class="fas fa-info-circle me-2"></i>Como Funciona</h4>
+    <p>Ao registar uma compra parcelada aqui, cada parcela será automaticamente lançada como uma despesa na sua página de Fluxo de Caixa, no mês correspondente à fatura.</p>
+</div>
+
+<!-- Formulário de Nova Compra -->
+<div class="compra-form">
+    <h5><i class="fas fa-shopping-cart me-2"></i>Nova Compra Parcelada</h5>
+    
+    {% if cartoes %}
+    {#
+        SEGUNDA CORREÇÃO AQUI:
+        O 'action' do formulário agora aponta para 'finance.cartao_credito'.
+    #}
+    <form method="POST" action="{{ url_for('finance.cartao_credito') }}">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="descricao" class="form-label">Descrição da Compra:</label>
+                <input type="text" class="form-control" id="descricao" name="descricao" required placeholder="Ex: Notebook Dell, Supermercado...">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="valor_total" class="form-label">Valor Total (R$):</label>
+                <input type="number" class="form-control" id="valor_total" name="valor_total" step="0.01" required>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label for="parcelas" class="form-label">Nº de Parcelas:</label>
+                <select class="form-select" id="parcelas" name="parcelas" required>
+                    {% for i in range(1, 25) %}
+                    <option value="{{ i }}">{{ i }}x</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label for="cartao_id" class="form-label">Cartão:</label>
+                <select class="form-select" id="cartao_id" name="cartao_id" required>
+                    {% for cartao in cartoes %}
+                    <option value="{{ cartao.id }}">{{ cartao.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label for="categoria_id" class="form-label">Categoria:</label>
+                <select class="form-select" id="categoria_id" name="categoria_id" required>
+                    {% for categoria in categorias %}
+                    <option value="{{ categoria.id }}">{{ categoria.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="data_compra" class="form-label">Data da Compra:</label>
+                <input type="date" class="form-control" id="data_compra" name="data_compra" required>
+            </div>
+        </div>
+        <div class="text-end">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save me-1"></i> Adicionar Compra
+            </button>
+        </div>
+    </form>
+    {% else %}
+    <div class="text-center py-4">
+        <p>Você precisa de ter pelo menos um cartão registado para fazer uma compra.</p>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCartaoModal">
+            <i class="fas fa-plus me-1"></i> Cadastrar Primeiro Cartão
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Lista de Cartões -->
+<div class="cartoes-list">
+    <h5><i class="fas fa-wallet me-2"></i>Meus Cartões</h5>
+    {% if cartoes %}
+    <div class="row">
+        {% for cartao in cartoes %}
+        <div class="col-md-6">
+            <div class="cartao-item">
+                <div class="fw-bold">{{ cartao.nome }}</div>
+                <div class="text-muted">Limite: {{ "R$ {:,.2f}".format(cartao.limite).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-muted">Nenhum cartão registado.</p>
+    {% endif %}
+</div>
+
+<!-- Modal para Novo Cartão -->
+<div class="modal fade" id="addCartaoModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Novo Cartão</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="cartaoForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="nomeCartao" class="form-label">Nome do Cartão:</label>
+                        <input type="text" class="form-control" id="nomeCartao" name="nome" required placeholder="Ex: Nubank, Itaú...">
+                    </div>
+                    <div class="mb-3">
+                        <label for="limiteCartao" class="form-label">Limite (R$):</label>
+                        <input type="number" class="form-control" id="limiteCartao" name="limite" step="0.01" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar Cartão</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Coloca a data de hoje como padrão no campo de data da compra
+    document.getElementById('data_compra').value = new Date().toISOString().split('T')[0];
+
+    // Lógica para adicionar um novo cartão via API
+    document.getElementById('cartaoForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const data = Object.fromEntries(formData);
+        
+        try {
+            {#
+                TERCEIRA CORREÇÃO AQUI:
+                A chamada à API agora usa 'finance.api_criar_cartao'.
+            #}
+            const response = await fetch("{{ url_for('finance.api_criar_cartao') }}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await response.json();
+            if(result.success) {
+                // Recarrega a página para mostrar o novo cartão na lista e nos formulários.
+                window.location.reload();
+            } else {
+                alert('Erro: ' + result.error);
+            }
+        } catch (error) {
+            alert('Erro de comunicação ao criar cartão.');
+        }
+    });
+});
+</script>
+{% endblock %}

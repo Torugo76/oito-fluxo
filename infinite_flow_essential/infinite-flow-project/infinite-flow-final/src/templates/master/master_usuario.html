@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}{{ usuario.username }} - Dashboard Master{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i class="fas fa-user me-2"></i>
+        {{ usuario.username }}
+        {% if usuario.is_master %}
+        <span class="badge bg-warning text-dark ms-2">Master</span>
+        {% endif %}
+    </h1>
+    {#
+        A CORREÇÃO ESTÁ NA LINHA ABAIXO:
+        O 'url_for' agora é 'master.master_dashboard'.
+    #}
+    <a href="{{ url_for('master.master_dashboard') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i>
+        Voltar ao Dashboard
+    </a>
+</div>
+
+<!-- Informações do Utilizador -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle me-2"></i>Informações do Utilizador</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>ID:</strong> {{ usuario.id }}</p>
+                <p><strong>Nome de utilizador:</strong> {{ usuario.username }}</p>
+                <p><strong>Email:</strong> {{ usuario.email }}</p>
+                <p><strong>Tipo:</strong> 
+                    {% if usuario.is_master %}
+                        <span class="badge bg-warning text-dark">Master</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Utilizador</span>
+                    {% endif %}
+                </p>
+                <p><strong>Data de criação:</strong> {{ usuario.data_criacao.strftime('%d/%m/%Y %H:%M') if usuario.data_criacao else '-' }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-bar me-2"></i>Estatísticas</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6 mb-3">
+                        <div class="border rounded p-2">
+                            <i class="fas fa-tags text-info fa-2x"></i>
+                            <h4 class="mt-2">{{ categorias }}</h4>
+                            <small class="text-muted">Categorias</small>
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="border rounded p-2">
+                            <i class="fas fa-exchange-alt text-success fa-2x"></i>
+                            <h4 class="mt-2">{{ lancamentos }}</h4>
+                            <small class="text-muted">Lançamentos</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="border rounded p-2">
+                            <i class="fas fa-credit-card text-warning fa-2x"></i>
+                            <h4 class="mt-2">{{ cartoes }}</h4>
+                            <small class="text-muted">Cartões</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="border rounded p-2">
+                            <i class="fas fa-chart-pie text-secondary fa-2x"></i>
+                            <h4 class="mt-2">{{ investimentos }}</h4>
+                            <small class="text-muted">Investimentos</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Últimos Lançamentos -->
+<div class="card">
+    <div class="card-header">
+        <h5><i class="fas fa-history me-2"></i>Últimos Lançamentos</h5>
+    </div>
+    <div class="card-body">
+        {% if ultimos_lancamentos %}
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Tipo</th>
+                        <th>Descrição</th>
+                        <th>Categoria</th>
+                        <th>Banco</th>
+                        <th class="text-end">Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lancamento in ultimos_lancamentos %}
+                    <tr>
+                        <td>
+                            <i class="fas fa-calendar me-1"></i>
+                            {{ lancamento.data.strftime('%d/%m/%Y') }}
+                        </td>
+                        <td>
+                            {% if lancamento.tipo == 'receita' %}
+                                <span class="badge bg-success">
+                                    <i class="fas fa-arrow-up me-1"></i>Receita
+                                </span>
+                            {% else %}
+                                <span class="badge bg-danger">
+                                    <i class="fas fa-arrow-down me-1"></i>Despesa
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>{{ lancamento.descricao or '-' }}</td>
+                        <td>
+                            <span class="badge" style="background-color: {{ lancamento.categoria.cor }};">
+                                {{ lancamento.categoria.nome }}
+                            </span>
+                        </td>
+                        <td>{{ lancamento.banco or '-' }}</td>
+                        <td class="text-end">
+                            {% if lancamento.tipo == 'receita' %}
+                                <span class="text-success fw-bold">
+                                    + R$ {{ "%.2f"|format(lancamento.valor) }}
+                                </span>
+                            {% else %}
+                                <span class="text-danger fw-bold">
+                                    - R$ {{ "%.2f"|format(lancamento.valor) }}
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-4">
+            <i class="fas fa-inbox fa-3x mb-3"></i>
+            <p>Este utilizador ainda não possui lançamentos.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

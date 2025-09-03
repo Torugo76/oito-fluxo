@@ -1,0 +1,201 @@
+{#
+    MODAL ESPECÍFICO PARA INVESTIMENTOS
+    -----------------------------------
+    Este modal é usado quando o usuário clica no botão "+" do card de Investimentos.
+    Contém campos específicos para operações de investimento como ticker, quantidade, preço, etc.
+#}
+
+<!-- Modal para Novo Investimento -->
+<div class="modal fade" id="modalInvestimento" tabindex="-1" aria-labelledby="modalInvestimentoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="modalInvestimentoLabel">
+                    <i class="fas fa-chart-line me-2"></i>Nova Operação de Investimento
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="investimentoForm" action="/finance/api/add_investimento" method="POST">
+                <div class="modal-body">
+                    <div class="row">
+                        <!-- Tipo de Investimento (Brasileira/Exterior) -->
+                        <div class="col-md-6 mb-3">
+                            <label for="investimentoTipo" class="form-label">
+                                <i class="fas fa-globe me-1"></i>Tipo de Investimento
+                            </label>
+                            <select class="form-select" id="investimentoTipo" name="tipo" required>
+                                <option value="" disabled selected>Selecione...</option>
+                                <option value="brasileira">Brasileira</option>
+                                <option value="exterior">Exterior</option>
+                            </select>
+                        </div>
+                        <!-- Ticker/Código do Ativo -->
+                        <div class="col-md-6 mb-3">
+                            <label for="ticker" class="form-label">
+                                <i class="fas fa-tag me-1"></i>Ticker/Código do Ativo
+                            </label>
+                            <input type="text" class="form-control" id="ticker" name="ticker" 
+                                   placeholder="Ex: PETR4, AAPL" required style="text-transform: uppercase;">
+                            <div class="form-text">Digite o código da ação ou fundo</div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Nome do Ativo (Opcional) -->
+                        <div class="col-md-6 mb-3">
+                            <label for="nome_ativo" class="form-label">
+                                <i class="fas fa-file-signature me-1"></i>Nome do Ativo (Opcional)
+                            </label>
+                            <input type="text" class="form-control" id="nome_ativo" name="nome" 
+                                   placeholder="Ex: Petrobras, Apple">
+                        </div>
+                        <!-- Tipo de Operação -->
+                        <div class="col-md-6 mb-3">
+                            <label for="tipo_operacao" class="form-label">
+                                <i class="fas fa-exchange-alt me-1"></i>Tipo de Operação
+                            </label>
+                            <select class="form-select" id="tipo_operacao" name="tipo_operacao" required>
+                                <option value="">Selecione...</option>
+                                <option value="compra">Compra</option>
+                                <option value="venda">Venda</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Quantidade -->
+                        <div class="col-md-6 mb-3">
+                            <label for="quantidade" class="form-label">
+                                <i class="fas fa-calculator me-1"></i>Quantidade
+                            </label>
+                            <input type="number" class="form-control" id="quantidade" name="quantidade" 
+                                   step="1" min="1" placeholder="100" required>
+                            <div class="form-text">Número de ações/cotas</div>
+                        </div>
+
+                        <!-- Preço Médio -->
+                        <div class="col-md-6 mb-3">
+                            <label for="valor" class="form-label">
+                                <i class="fas fa-dollar-sign me-1"></i>Preço por Ação/Cota (R$)
+                            </label>
+                            <input type="number" class="form-control" id="valor" name="valor" 
+                                   step="0.01" min="0.01" placeholder="25.50" required>
+                            <div class="form-text">Preço por ação/cota</div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Data da Operação -->
+                        <div class="col-md-6 mb-3">
+                            <label for="data_operacao" class="form-label">
+                                <i class="fas fa-calendar me-1"></i>Data da Operação
+                            </label>
+                            <input type="date" class="form-control" id="data_operacao" name="data" required>
+                        </div>
+
+                        <!-- Corretora -->
+                        <div class="col-md-6 mb-3">
+                            <label for="investimentoCorretora" class="form-label">
+                                <i class="fas fa-building me-1"></i>Corretora
+                            </label>
+                            <div class="input-group">
+                                <select class="form-select" id="investimentoCorretora" name="corretora_id" required>
+                                    <option value="" disabled selected>Selecione...</option>
+                                </select>
+                                <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#addCorretoraModal"><i class="fas fa-plus"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resumo da Operação -->
+                    <div class="alert alert-info mt-3" id="resumoInvestimento" style="display: none;">
+                        <h6><i class="fas fa-info-circle me-1"></i>Resumo da Operação:</h6>
+                        <p class="mb-0" id="textoResumo"></p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i>Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save me-1"></i>Registrar Operação
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{# Modal para Adicionar Corretora #}
+<div class="modal fade" id="addCorretoraModal" tabindex="-1" aria-labelledby="addCorretoraModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addCorretoraModalLabel"><i class="fas fa-building me-2"></i>Adicionar Corretora</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="addCorretoraForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="newCorretoraType" class="form-label">Tipo:</label>
+                        <select class="form-select" id="newCorretoraType" name="tipo" required>
+                            <option value="" disabled selected>Selecione...</option>
+                            <option value="brasileira">Brasileira</option>
+                            <option value="exterior">Exterior</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="newCorretoraName" class="form-label">Nome da Corretora:</label>
+                        <input type="text" class="form-control" id="newCorretoraName" name="nome" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i> Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Script específico para o modal de investimento
+document.addEventListener("DOMContentLoaded", function() {
+    const investimentoForm = document.getElementById("investimentoForm");
+    const tickerInput = document.getElementById("ticker");
+    const quantidadeInput = document.getElementById("quantidade");
+    const valorInput = document.getElementById("valor");
+    const tipoOperacaoSelect = document.getElementById("tipo_operacao");
+    const resumoDiv = document.getElementById("resumoInvestimento");
+    const textoResumo = document.getElementById("textoResumo");
+
+    // Função para atualizar o resumo da operação
+    function atualizarResumoInvestimento() {
+        if (tickerInput.value && quantidadeInput.value && valorInput.value && tipoOperacaoSelect.value) {
+            const valorTotal = (parseFloat(quantidadeInput.value) * parseFloat(valorInput.value)).toFixed(2);
+            const textoOperacao = tipoOperacaoSelect.value === "compra" ? "Comprando" : "Vendendo";
+            
+            textoResumo.textContent = `${textoOperacao} ${quantidadeInput.value} ações de ${tickerInput.value.toUpperCase()} por R$ ${valorInput.value} cada = Total: R$ ${valorTotal}`;
+            resumoDiv.style.display = "block";
+        } else {
+            resumoDiv.style.display = "none";
+        }
+    }
+
+    // Adicionar eventos para atualizar o resumo
+    [tickerInput, quantidadeInput, valorInput, tipoOperacaoSelect].forEach(input => {
+        input.addEventListener("input", atualizarResumoInvestimento);
+        input.addEventListener("change", atualizarResumoInvestimento);
+    });
+
+    // Converter ticker para maiúsculo automaticamente
+    tickerInput.addEventListener("input", function() {
+        this.value = this.value.toUpperCase();
+    });
+
+    // Definir data padrão como hoje
+    document.getElementById("data_operacao").valueAsDate = new Date();
+});
+</script>
+
+

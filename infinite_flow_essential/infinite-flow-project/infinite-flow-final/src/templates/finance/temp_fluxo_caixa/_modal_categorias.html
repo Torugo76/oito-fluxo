@@ -1,0 +1,35 @@
+{#
+    FICHEIRO: _modal_categorias.html (Componente Parcial)
+    ---------------------------------------------------------------------
+    OBJETIVO:
+    Conter a estrutura do popup para gerir categorias.
+
+    COMO FUNCIONA:
+    - Este é um modal "esqueleto". O seu conteúdo é carregado dinamicamente
+        pela função `carregarModal` do ficheiro `base.html` quando o utilizador
+        <s></s>clica em "Categorias" no menu "Gerenciar".
+    - Ele busca o conteúdo da página /categorias e o insere aqui.
+#}
+<div class="modal fade" id="manageCategoriesModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-tags me-2"></i>
+                    Gerenciar Categorias
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Conteúdo será carregado dinamicamente -->
+                <div id="categoriesContent">
+                    <div class="text-center">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">A carregar...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

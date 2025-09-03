@@ -1,0 +1,187 @@
+{#
+    MODAL ESPECÍFICO PARA CARTÃO DE CRÉDITO
+    ----------------------------------------
+    Este modal é usado quando o usuário clica no botão "+" do card de Cartão.
+    Contém campos específicos para compras no cartão como valor, parcelas, etc.
+#}
+
+<!-- Modal para Nova Compra no Cartão -->
+<div class="modal fade" id="modalCartao" tabindex="-1" aria-labelledby="modalCartaoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title" id="modalCartaoLabel">
+                    <i class="fas fa-credit-card me-2"></i>Nova Compra no Cartão de Crédito
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="formCartao" action="/finance/cartao-credito" method="POST">
+                <div class="modal-body">
+                    <div class="row">
+                        <!-- Descrição da Compra -->
+                        <div class="col-12 mb-3">
+                            <label for="descricao_cartao" class="form-label">
+                                <i class="fas fa-shopping-bag me-1"></i>Descrição da Compra
+                            </label>
+                            <input type="text" class="form-control" id="descricao_cartao" name="descricao" 
+                                   placeholder="Ex: Notebook Dell, Supermercado, Combustível" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Valor Total -->
+                        <div class="col-md-6 mb-3">
+                            <label for="valor_total" class="form-label">
+                                <i class="fas fa-dollar-sign me-1"></i>Valor Total (R$)
+                            </label>
+                            <input type="number" class="form-control" id="valor_total" name="valor_total" 
+                                   step="0.01" min="0.01" placeholder="1500.00" required>
+                        </div>
+
+                        <!-- Número de Parcelas -->
+                        <div class="col-md-6 mb-3">
+                            <label for="parcelas" class="form-label">
+                                <i class="fas fa-calendar-alt me-1"></i>Número de Parcelas
+                            </label>
+                            <select class="form-select" id="parcelas" name="parcelas" required>
+                                <option value="">Selecione...</option>
+                                <option value="1">À vista (1x)</option>
+                                <option value="2">2x sem juros</option>
+                                <option value="3">3x sem juros</option>
+                                <option value="4">4x sem juros</option>
+                                <option value="5">5x sem juros</option>
+                                <option value="6">6x sem juros</option>
+                                <option value="7">7x sem juros</option>
+                                <option value="8">8x sem juros</option>
+                                <option value="9">9x sem juros</option>
+                                <option value="10">10x sem juros</option>
+                                <option value="11">11x sem juros</option>
+                                <option value="12">12x sem juros</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Data da Compra -->
+                        <div class="col-md-6 mb-3">
+                            <label for="data_compra" class="form-label">
+                                <i class="fas fa-calendar me-1"></i>Data da Compra
+                            </label>
+                            <input type="date" class="form-control" id="data_compra" name="data_compra" required>
+                        </div>
+
+                        <!-- Cartão -->
+                        <div class="col-md-6 mb-3">
+                            <label for="cartao_id" class="form-label">
+                                <i class="fas fa-credit-card me-1"></i>Cartão
+                            </label>
+                            <select class="form-select" id="cartao_id" name="cartao_id" required>
+                                <option value="">Selecione o cartão...</option>
+                                <!-- As opções serão carregadas dinamicamente via JavaScript -->
+                            </select>
+                            <div class="form-text">
+                                <a href="#" id="adicionarCartao">+ Adicionar novo cartão</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Categoria -->
+                        <div class="col-md-6 mb-3">
+                            <label for="categoria_id_cartao" class="form-label">
+                                <i class="fas fa-tags me-1"></i>Categoria
+                            </label>
+                            <select class="form-select" id="categoria_id_cartao" name="categoria_id" required>
+                                <option value="" disabled selected>Selecione...</option>
+                            </select>
+                        </div>
+                        <!-- Subcategoria -->
+                        <div class="col-md-6 mb-3">
+                            <label for="subcategoria_id_cartao" class="form-label">
+                                <i class="fas fa-tag me-1"></i>Subcategoria (Opcional)
+                            </label>
+                            <select class="form-select" id="subcategoria_id_cartao" name="subcategoria_id">
+                                <option value="" selected>Selecione...</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Resumo do Parcelamento -->
+                    <div class="alert alert-warning mt-3" id="resumoCartao" style="display: none;">
+                        <h6><i class="fas fa-info-circle me-1"></i>Resumo do Parcelamento:</h6>
+                        <p class="mb-1" id="textoResumoCartao"></p>
+                        <small class="text-muted" id="detalhesParcelamento"></small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i>Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-save me-1"></i>Registrar Compra
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Script específico para o modal de cartão
+document.addEventListener("DOMContentLoaded", function() {
+    const formCartao = document.getElementById("formCartao");
+    const valorTotal = document.getElementById("valor_total");
+    const parcelas = document.getElementById("parcelas");
+    const resumoDiv = document.getElementById("resumoCartao");
+    const textoResumo = document.getElementById("textoResumoCartao");
+    const detalhesParcelamento = document.getElementById("detalhesParcelamento");
+
+    // Função para atualizar o resumo do parcelamento
+    function atualizarResumoCartao() {
+        if (valorTotal.value && parcelas.value) {
+            const valor = parseFloat(valorTotal.value);
+            const numParcelas = parseInt(parcelas.value);
+            const valorParcela = (valor / numParcelas).toFixed(2);
+            
+            if (numParcelas === 1) {
+                textoResumo.textContent = `Pagamento à vista de R$ ${valor.toFixed(2)}`;
+                detalhesParcelamento.textContent = "Será debitado integralmente na próxima fatura.";
+            } else {
+                textoResumo.textContent = `${numParcelas}x de R$ ${valorParcela} = Total: R$ ${valor.toFixed(2)}`;
+                detalhesParcelamento.textContent = `As parcelas aparecerão automaticamente nas próximas ${numParcelas} faturas.`;
+            }
+            resumoDiv.style.display = "block";
+        } else {
+            resumoDiv.style.display = "none";
+        }
+    }
+
+    // Adicionar eventos para atualizar o resumo
+    [valorTotal, parcelas].forEach(input => {
+        input.addEventListener("input", atualizarResumoCartao);
+        input.addEventListener("change", atualizarResumoCartao);
+    });
+
+    // Definir data padrão como hoje
+    document.getElementById("data_compra").valueAsDate = new Date();
+
+    // Carregar cartões disponíveis (simulado - em produção viria do backend)
+    const cartaoSelect = document.getElementById("cartao_id");
+    // Aqui você pode fazer uma requisição AJAX para carregar os cartões do usuário
+    // Por enquanto, vamos adicionar algumas opções de exemplo
+    const cartoesExemplo = [
+        {id: 1, nome: "Nubank Roxinho"},
+        {id: 2, nome: "Itaú Click"},
+        {id: 3, nome: "Bradesco Elo"}
+    ];
+    
+    cartoesExemplo.forEach(cartao => {
+        const option = document.createElement("option");
+        option.value = cartao.id;
+        option.textContent = cartao.nome;
+        cartaoSelect.appendChild(option);
+    });
+});
+</script>
+
+

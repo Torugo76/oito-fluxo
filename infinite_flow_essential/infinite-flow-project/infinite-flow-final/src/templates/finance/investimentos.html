@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Investimentos{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Estilos inspirados na sua ideia de bonsai e natureza */
+    .form-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    .bonsai-bg {
+        position: fixed;
+        right: -150px;
+        bottom: -150px;
+        width: 500px;
+        height: 500px;
+        background-image: url("{{ url_for('static', filename='images/bonsai.png') }}");
+        background-size: contain;
+        background-repeat: no-repeat;
+        opacity: 0.1;
+        z-index: -1;
+        transform: rotate(-15deg);
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+{# Adiciona a imagem de fundo do bonsai #}
+<div class="bonsai-bg"></div>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-chart-pie me-2"></i>Meus Investimentos</h1>
+</div>
+
+<div class="row">
+    <div class="col-lg-7">
+        <!-- Formulário para Nova Operação -->
+        <div class="form-card">
+            <h5><i class="fas fa-plus-circle me-2"></i>Nova Operação</h5>
+            <form method="POST" action="{{ url_for('finance.investimentos') }}">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="ticker" class="form-label">Código do Ativo (Ticker):</label>
+                        <input type="text" class="form-control" name="ticker" required placeholder="Ex: PETR4, MGLU3">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="data_operacao" class="form-label">Data da Operação:</label>
+                        <input type="date" class="form-control" name="data_operacao" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="quantidade" class="form-label">Quantidade:</label>
+                        <input type="number" class="form-control" name="quantidade" step="any" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="preco_medio" class="form-label">Preço Médio (R$):</label>
+                        <input type="number" class="form-control" name="preco_medio" step="0.01" required>
+                    </div>
+                </div>
+                 <div class="mb-3">
+                    <label class="form-label">Tipo de Operação:</label>
+                    <div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="tipo_operacao" id="compra" value="compra" checked>
+                            <label class="form-check-label" for="compra">Compra</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="tipo_operacao" id="venda" value="venda">
+                            <label class="form-check-label" for="venda">Venda</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="corretora" class="form-label">Corretora (Opcional):</label>
+                    <input type="text" class="form-control" name="corretora" placeholder="Ex: XP, Rico, Clear">
+                </div>
+                <div class="text-end">
+                    <button type="submit" class="btn btn-primary">Registar Operação</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <!-- Lista de Investimentos -->
+        <div class="form-card">
+            <h5><i class="fas fa-wallet me-2"></i>Minha Carteira</h5>
+            {% if investimentos %}
+                <ul class="list-group">
+                {% for op in investimentos %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ op.ticker }}</strong>
+                            <small class="d-block text-muted">{{ op.data_operacao.strftime('%d/%m/%Y') }} - {{ op.tipo_operacao|capitalize }}</small>
+                        </div>
+                        <span class="badge bg-primary rounded-pill">{{ op.quantidade }} @ R$ {{ "%.2f"|format(op.preco_medio) }}</span>
+                    </li>
+                {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted">Nenhuma operação de investimento registada.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Coloca a data de hoje como padrão no campo de data da operação
+        document.querySelector('input[name="data_operacao"]').value = new Date().toISOString().split('T')[0];
+    });
+</script>
+{% endblock %}
